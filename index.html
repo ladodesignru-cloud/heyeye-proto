@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HeyEye | Vision & Motion AI Lab</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@100;300;400;600&display=swap');
+        body { font-family: 'Inter', sans-serif; background-color: #050505; color: #fff; }
+        .glass { background: rgba(255, 255, 255, 0.03); backdrop-filter: blur(10px); border: 1px solid rgba(255, 255, 255, 0.05); }
+        .neon-glow { box-shadow: 0 0 20px rgba(0, 245, 255, 0.2); }
+        .accent-text { color: #00F5FF; }
+        .btn-primary { background: #00F5FF; color: #000; font-weight: 600; transition: all 0.3s; }
+        .btn-primary:hover { box-shadow: 0 0 30px rgba(0, 245, 255, 0.5); transform: translateY(-2px); }
+        
+        /* Custom animations */
+        @keyframes pulse-soft {
+            0%, 100% { opacity: 0.1; }
+            50% { opacity: 0.3; }
+        }
+        .animate-pulse-soft { animation: pulse-soft 3s infinite; }
+    </style>
+</head>
+<body class="h-screen flex overflow-hidden">
+
+    <!-- 1. ПАНЕЛЬ СЕССИЙ (64px) -->
+    <div class="w-16 border-r border-white/10 flex flex-col items-center py-6 space-y-6 bg-black/50">
+        <div class="p-3 bg-[#00F5FF]/10 rounded-xl cursor-pointer hover:scale-110 transition-transform shadow-[0_0_15px_rgba(0,245,255,0.1)]">
+            <i data-lucide="plus" class="text-[#00F5FF]"></i>
+        </div>
+        <div class="w-8 h-[1px] bg-white/10"></div>
+        <div class="space-y-4 overflow-y-auto flex flex-col items-center">
+            <div class="w-10 h-10 rounded-lg glass flex items-center justify-center cursor-pointer hover:bg-white/10 border-[#00F5FF]/40 border">
+                <i data-lucide="history" size="18" class="text-[#00F5FF]"></i>
+            </div>
+            <div class="w-10 h-10 rounded-lg glass flex items-center justify-center cursor-pointer hover:bg-white/10 opacity-40">
+                <i data-lucide="folder" size="18"></i>
+            </div>
+            <div class="w-10 h-10 rounded-lg glass flex items-center justify-center cursor-pointer hover:bg-white/10 opacity-40">
+                <i data-lucide="layers" size="18"></i>
+            </div>
+        </div>
+        <div class="mt-auto pb-4 text-white/20 hover:text-[#00F5FF] cursor-pointer transition-colors">
+            <i data-lucide="settings"></i>
+        </div>
+    </div>
+
+    <!-- 2. ПАНЕЛЬ УПРАВЛЕНИЯ (340px) -->
+    <div class="w-[340px] border-r border-white/10 flex flex-col bg-black/30 backdrop-blur-xl">
+        <div class="p-8 space-y-8">
+            <div>
+                <h1 class="text-2xl font-light tracking-tighter uppercase flex items-center gap-1">
+                    HEY<span class="font-bold accent-text italic">EYE</span>
+                    <span class="text-[8px] border border-[#00F5FF]/30 px-1 rounded accent-text ml-2">PRO</span>
+                </h1>
+                <p class="text-[10px] text-white/30 uppercase tracking-[0.2em] mt-1">Vision & Motion AI Lab</p>
+            </div>
+
+            <!-- Сценарии -->
+            <div class="space-y-3">
+                <label class="text-[10px] uppercase tracking-widest text-white/40 font-semibold">Master Scenarios</label>
+                <div class="grid grid-cols-2 gap-2">
+                    <button class="py-2.5 glass text-[10px] rounded hover:border-[#00F5FF]/50 transition-all uppercase tracking-tighter">Studio Photo</button>
+                    <button class="py-2.5 glass text-[10px] rounded border-[#00F5FF]/50 transition-all uppercase tracking-tighter accent-text bg-[#00F5FF]/5">Lookbook</button>
+                    <button class="py-2.5 glass text-[10px] rounded hover:border-[#00F5FF]/50 transition-all uppercase tracking-tighter">Lifestyle</button>
+                    <button class="py-2.5 glass text-[10px] rounded hover:border-[#00F5FF]/50 transition-all uppercase tracking-tighter">Social Viral</button>
+                </div>
+            </div>
+
+            <!-- Промпт -->
+            <div class="space-y-3">
+                <label class="text-[10px] uppercase tracking-widest text-white/40 font-semibold flex justify-between">
+                    Prompt Engineering
+                    <span class="text-[#00F5FF] opacity-60">AI Optimized</span>
+                </label>
+                <div class="relative group">
+                    <textarea id="prompt-input" class="w-full h-40 glass rounded-xl p-4 text-sm focus:outline-none focus:border-[#00F5FF]/50 transition-all resize-none placeholder:text-white/10 leading-relaxed" placeholder="Опиши визуальный код будущего..."></textarea>
+                    <div class="absolute bottom-3 right-3 text-white/10 text-[9px] font-mono">0 / 2000</div>
+                </div>
+            </div>
+
+            <!-- Референсы -->
+            <div class="space-y-3">
+                <label class="text-[10px] uppercase tracking-widest text-white/40 font-semibold">Style DNA (LoRA)</label>
+                <div class="h-24 border-2 border-dashed border-white/5 rounded-2xl flex flex-col items-center justify-center cursor-pointer group hover:bg-white/[0.02] transition-all hover:border-[#00F5FF]/20">
+                    <i data-lucide="upload-cloud" class="text-white/10 group-hover:text-[#00F5FF] mb-2 transition-colors"></i>
+                    <span class="text-[9px] text-white/20 uppercase tracking-widest">Upload base reference</span>
+                </div>
+            </div>
+
+            <button class="w-full py-4 btn-primary rounded-2xl flex items-center justify-center gap-3 shadow-2xl group" onclick="simulateGen()">
+                <i data-lucide="sparkles" size="20" class="group-hover:rotate-12 transition-transform"></i> 
+                <span class="tracking-widest">CREATE VISUAL</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- 3. ЦЕНТРАЛЬНЫЙ ХОЛСТ -->
+    <div class="flex-1 flex flex-col bg-[#020202]">
+        <div class="flex-1 flex items-center justify-center p-12">
+            <div class="w-full max-w-2xl aspect-[4/5] glass rounded-[2.5rem] flex flex-col items-center justify-center relative overflow-hidden group shadow-[0_0_100px_rgba(0,0,0,1)]" id="canvas">
+                
+                <!-- Background visual noise -->
+                <div class="absolute inset-0 opacity-20 pointer-events-none overflow-hidden">
+                    <div class="absolute inset-0 bg-[url('https://www.transparenttextures.com/patterns/carbon-fibre.png')]"></div>
+                </div>
+
+                <div id="preview-placeholder" class="flex flex-col items-center animate-pulse-soft">
+                    <i data-lucide="aperture" size="80" class="text-white/[0.05]"></i>
+                    <p class="text-[10px] font-mono tracking-[0.5em] text-white/10 mt-6 uppercase">Nexus connection active_</p>
+                </div>
+
+                <!-- Result Overlay -->
+                <div class="absolute inset-0 bg-gradient-to-t from-black via-transparent to-transparent flex items-end p-10 opacity-0 transition-opacity duration-700" id="result-overlay">
+                    <div class="w-full">
+                        <div class="flex justify-between items-center mb-4">
+                            <span class="text-[10px] font-mono tracking-[0.3em] text-[#00F5FF] uppercase" id="status-text">Ready_</span>
+                            <div class="flex gap-3">
+                                <button class="p-2 glass rounded-full hover:bg-white/10 transition-colors"><i data-lucide="download" size="14"></i></button>
+                                <button class="p-2 glass rounded-full hover:bg-white/10 transition-colors"><i data-lucide="share-2" size="14"></i></button>
+                            </div>
+                        </div>
+                        <div class="w-full h-[2px] bg-white/5 relative overflow-hidden rounded-full">
+                            <div class="absolute inset-0 bg-[#00F5FF] translate-x-[-100%] transition-transform" id="progress"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- История -->
+        <div class="h-[160px] border-t border-white/5 p-8 overflow-x-auto flex gap-6 bg-black/20 backdrop-blur-md">
+            <div class="h-full aspect-square glass rounded-2xl flex items-center justify-center text-white/5 border-dashed border-2"><i data-lucide="box"></i></div>
+            <div class="h-full aspect-square glass rounded-2xl opacity-20"></div>
+            <div class="h-full aspect-square glass rounded-2xl opacity-10"></div>
+            <div class="h-full aspect-square glass rounded-2xl opacity-5"></div>
+        </div>
+    </div>
+
+    <!-- 4. ВИДЕО-ДВИЖОК (300px) -->
+    <div class="w-[320px] border-l border-white/10 bg-black/50 backdrop-blur-xl flex flex-col">
+        <div class="p-8 space-y-8 flex-1">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                    <div class="w-2 h-2 rounded-full bg-[#00F5FF] shadow-[0_0_10px_#00F5FF]"></div>
+                    <h2 class="text-[11px] font-bold uppercase tracking-[0.2em] text-white/80">Motion Engine</h2>
+                </div>
+                <span class="text-[9px] font-mono text-white/20">V2.4</span>
+            </div>
+            
+            <div class="p-6 glass rounded-[2rem] space-y-6">
+                <div class="flex justify-between text-[10px] uppercase tracking-widest text-white/40 font-semibold">
+                    <span>Intensity</span>
+                    <span class="accent-text" id="motion-val">5.0</span>
+                </div>
+                <input type="range" min="1" max="10" step="0.1" value="5" class="w-full accent-[#00F5FF] h-1 bg-white/5 rounded-full appearance-none cursor-pointer" oninput="document.getElementById('motion-val').innerText = this.value">
+                <div class="flex justify-between text-[8px] text-white/20 font-mono">
+                    <span>STATIC</span>
+                    <span>FLUID</span>
+                </div>
+            </div>
+
+            <div class="space-y-4">
+                <label class="text-[10px] uppercase tracking-widest text-white/40 font-semibold">AI Camera Path</label>
+                <select class="w-full py-3 px-4 glass rounded-xl text-[10px] uppercase tracking-widest focus:outline-none focus:border-[#00F5FF]/30 transition-all appearance-none cursor-pointer">
+                    <option>Cinematic Orbit</option>
+                    <option>Deep Zoom In</option>
+                    <option>Drone Sweep</option>
+                    <option>Glitch Transition</option>
+                </select>
+            </div>
+
+            <button class="w-full py-5 glass border-[#00F5FF]/20 text-[#00F5FF] text-[11px] font-bold rounded-2xl flex items-center justify-center gap-3 hover:bg-[#00F5FF]/10 transition-all uppercase tracking-[0.2em] relative overflow-hidden" id="anim-btn">
+                <i data-lucide="wand-2" size="18"></i> 
+                <span>Animate Visual</span>
+            </button>
+
+            <div class="mt-auto pt-8">
+                <div class="flex flex-col gap-2 p-4 glass rounded-xl border-l-2 border-l-[#00F5FF]/50">
+                    <p class="text-[9px] text-white/40 leading-relaxed uppercase tracking-tighter">System Intelligence:</p>
+                    <p class="text-[10px] accent-text font-medium uppercase tracking-widest">Awaiting source visual...</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="h-[160px] border-t border-white/5 p-8 flex gap-4 bg-black/40">
+            <div class="h-full aspect-video glass rounded-2xl flex items-center justify-center group cursor-not-allowed opacity-30">
+                <div class="w-10 h-10 rounded-full bg-white/5 flex items-center justify-center"><i data-lucide="play" size="16"></i></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        lucide.createIcons();
+        let generating = false;
+
+        function simulateGen() {
+            if (generating) return;
+            generating = true;
+            
+            const bar = document.getElementById('progress');
+            const status = document.getElementById('status-text');
+            const placeholder = document.getElementById('preview-placeholder');
+            const overlay = document.getElementById('result-overlay');
+            const canvas = document.getElementById('canvas');
+
+            overlay.style.opacity = '1';
+            placeholder.style.display = 'none';
+            status.innerText = 'Synthesizing pixels...';
+            status.classList.add('accent-text');
+            
+            bar.style.transform = 'translateX(-100%)';
+            
+            setTimeout(() => {
+                bar.style.transition = 'transform 3s cubic-bezier(0.4, 0, 0.2, 1)';
+                bar.style.transform = 'translateX(0%)';
+            }, 100);
+
+            setTimeout(() => {
+                status.innerText = 'Neural Polish_';
+            }, 2000);
+
+            setTimeout(() => {
+                status.innerText = 'Visual Ready_';
+                status.classList.remove('accent-text');
+                canvas.style.background = 'radial-gradient(circle, #1a1a1a 0%, #050505 100%)';
+                canvas.style.border = '1px solid rgba(0, 245, 255, 0.2)';
+                generating = false;
+            }, 3500);
+        }
+    </script>
+</body>
+</html>
